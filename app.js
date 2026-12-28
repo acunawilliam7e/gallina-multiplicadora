@@ -5,10 +5,12 @@
    - Lleva el estado de la partida: nivel, vida, fallos y la
      pregunta actual (todo en memoria, sin localStorage).
    - Pide las preguntas a logica-gallina.js.
-   - Pinta el HUD, los huevos de progreso y la gallina.
-   - Gestiona los aciertos (verde, maíz, cacareo y giro) y los
-     fallos (rojo, rascar y aletear, respuesta correcta).
-   - Reproduce sonidos básicos con Web Audio (sin archivos).
+   - Pinta el HUD, los huevos de progreso, el contador de huevos
+     rotos y la gallina.
+   - Gestiona los aciertos (verde, maíz, frase al azar, giro) y
+     los fallos (rojo, rascar y aletear, respuesta correcta).
+   - Reproduce sonidos básicos con Web Audio (sin archivos):
+     melodía distinta por nivel y destello según la racha.
    - Cambia entre portada, partida, nivel completado, victoria
      y derrota.
 
@@ -94,13 +96,31 @@ const sonido = (function () {
       activo = !activo;
       return activo;
     },
-    acierto: function () {
-      /* Tres notas que suben, como un cacareo alegre */
-      tocar([
-        { f: 523, i: 0, d: 0.09, t: "square", v: 0.045 },
-        { f: 784, i: 0.09, d: 0.09, t: "square", v: 0.05 },
-        { f: 1046, i: 0.18, d: 0.16, t: "square", v: 0.05 },
-      ]);
+    acierto: function (nivel, racha) {
+      /* Melodía de 3 notas según el nivel */
+      var melodia = notasAciertoNivel(nivel);
+      var notas = [];
+      melodia.forEach(function (frecuencia, indice) {
+        notas.push({
+          f: frecuencia,
+          i: indice * 0.09,
+          d: indice === melodia.length - 1 ? 0.16 : 0.09,
+          t: "square",
+          v: 0.05,
+        });
+      });
+      /* Destello agudo si la racha es de 3 aciertos o más */
+      var destello = destelloRacha(racha);
+      destello.forEach(function (frecuencia, indice) {
+        notas.push({
+          f: frecuencia,
+          i: 0.3 + indice * 0.075,
+          d: 0.07,
+          t: "square",
+          v: 0.032,
+        });
+      });
+      tocar(notas);
     },
     error: function () {
       tocar([
@@ -143,6 +163,10 @@ const estado = {
   nivel: 1,
   vida: VIDA_INICIAL,
   fallos: 0,
+  aciertos: 0,
+  racha: 0,
+  ultimaFraseAcierto: "",
+  ultimaFraseFallo: "",
   preguntas: [],
   indice: 0,
   bloqueado: true,
@@ -175,6 +199,11 @@ const dom = {
   textoFallos: document.getElementById("texto-fallos"),
 
   progresoHuevos: document.getElementById("progreso-huevos"),
+  contadorRotos: document.getElementById("contador-rotos"),
+  contadorBienes: document.getElementById("contador-bienes"),
+  contadorFallos: document.getElementById("contador-fallos"),
+  iconoChulo: document.getElementById("icono-chulo"),
+  iconoEquis: document.getElementById("icono-equis"),
 
   huevoPregunta: document.getElementById("huevo-pregunta"),
   huevoSvgArriba: document.getElementById("huevo-svg-arriba"),
@@ -245,6 +274,18 @@ function actualizarNivel() {
   );
 }
 
+function actualizarContadorHuevos() {
+  var rotos = estado.aciertos + estado.fallos;
+  dom.contadorRotos.textContent = rotos + "/" + PREGUNTAS_POR_NIVEL;
+  dom.contadorBienes.textContent = String(estado.aciertos);
+  dom.contadorFallos.textContent = String(estado.fallos);
+  dom.progresoHuevos.setAttribute(
+    "aria-label",
+    "Huevos del nivel: " + rotos + " de " + PREGUNTAS_POR_NIVEL + " rotos. " +
+      estado.aciertos + " aciertos y " + estado.fallos + " fallos."
+  );
+}
+
 function pintarHuevosProgreso() {
   dom.progresoHuevos.innerHTML = "";
   for (var i = 0; i < PREGUNTAS_POR_NIVEL; i++) {
@@ -253,18 +294,30 @@ function pintarHuevosProgreso() {
     huevo.innerHTML = crearHuevoSvg(estado.nivel);
     dom.progresoHuevos.appendChild(huevo);
   }
-  dom.progresoHuevos.setAttribute("aria-label", "Huevos del nivel: 0 de " + PREGUNTAS_POR_NIVEL + " rotos");
+  actualizarContadorHuevos();
 }
 
-function marcarHuevoRoto(indice) {
+function marcarHuevoRoto(indice, resultado) {
   var huevo = dom.progresoHuevos.children[indice];
   if (!huevo) {
     return;
   }
   huevo.innerHTML = crearCascaronSvg();
   huevo.classList.add("huevo-progreso--roto");
-  var rotos = dom.progresoHuevos.querySelectorAll(".huevo-progreso--roto").length;
-  dom.progresoHuevos.setAttribute("aria-label", "Huevos del nivel: " + rotos + " de " + PREGUNTAS_POR_NIVEL + " rotos");
+
+  /* Sello encima del cascarón: chulo verde o equis roja */
+  var sello = document.createElement("span");
+  sello.className = "huevo-sello";
+  if (resultado === "bien") {
+    huevo.classList.add("huevo-progreso--bien");
+    sello.innerHTML = crearChuloSvg();
+  } else {
+    huevo.classList.add("huevo-progreso--mal");
+    sello.innerHTML = crearEquisSvg();
+  }
+  huevo.appendChild(sello);
+
+  actualizarContadorHuevos();
 }
 
 /* ==========================================================
@@ -304,6 +357,8 @@ function empezarNivel(nivel) {
   estado.nivel = nivel;
   estado.vida = VIDA_INICIAL;
   estado.fallos = 0;
+  estado.aciertos = 0;
+  estado.racha = 0;
   estado.preguntas = generarPreguntasNivel(nivel, PREGUNTAS_POR_NIVEL, Math.random);
   estado.indice = 0;
   estado.bloqueado = true;
@@ -389,12 +444,17 @@ function responderBien(pregunta) {
   estado.bloqueado = true;
   dom.campoRespuesta.disabled = true;
   dom.botonComprobar.disabled = true;
-  marcarHuevoRoto(estado.indice);
+  estado.aciertos = estado.aciertos + 1;
+  estado.racha = estado.racha + 1;
+  marcarHuevoRoto(estado.indice, "bien");
   ponerAyuda("¡BIEN!", "bien");
   anunciar("¡Correcto! " + pregunta.a + " por " + pregunta.b + " es " + pregunta.producto + ".");
-  sonido.acierto();
+  sonido.acierto(estado.nivel, estado.racha);
 
-  mostrarBocadillo("¡CACARACUÁ!", "bien");
+  /* Frase al azar, sin repetir la anterior */
+  var frase = elegirFraseAcierto(estado.ultimaFraseAcierto, Math.random);
+  estado.ultimaFraseAcierto = frase;
+  mostrarBocadillo(frase, "bien");
   dom.gallina.classList.add("gallina--acierto", "gallina--comer");
   dom.granosMaiz.classList.remove("granos-maiz--activo");
   void dom.granosMaiz.offsetWidth;
@@ -423,14 +483,18 @@ function responderMal(pregunta) {
   dom.botonComprobar.disabled = true;
   estado.fallos = estado.fallos + 1;
   estado.vida = vidaTrasFallos(estado.fallos);
-  marcarHuevoRoto(estado.indice);
+  estado.racha = 0;
+  marcarHuevoRoto(estado.indice, "mal");
   actualizarHud();
 
   ponerAyuda("La respuesta era " + pregunta.producto + ".", "fallo");
   anunciar("Fallaste. La respuesta era " + pregunta.producto + ". Vida " + estado.vida + "%.");
   sonido.error();
 
-  mostrarBocadillo("LA RESPUESTA ERA " + pregunta.producto, "fallo");
+  /* Exclamación al azar, sin repetir la anterior, y la respuesta correcta */
+  var exclamacion = elegirFraseFallo(estado.ultimaFraseFallo, Math.random);
+  estado.ultimaFraseFallo = exclamacion;
+  mostrarBocadillo(exclamacion + " ERA " + pregunta.producto, "fallo");
   dom.gallina.classList.add("gallina--fallo", "gallina--rascar", "gallina--aletear");
 
   var esUltimoFallo = esDerrota(estado.fallos);
@@ -501,6 +565,10 @@ function iniciar() {
   dom.gallinaPortada.innerHTML = crearGallinaSvg();
   dom.gallinaVictoria.innerHTML = crearGallinaSvg();
   dom.nido.innerHTML = crearNidoSvg();
+
+  /* Sellos ✓ y ✗ del contador */
+  dom.iconoChulo.innerHTML = crearChuloSvg();
+  dom.iconoEquis.innerHTML = crearEquisSvg();
 
   actualizarBotonSonido();
   mostrarPantalla("portada");

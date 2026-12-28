@@ -10,6 +10,8 @@
    - Genera las preguntas al azar de cada nivel sin repetir.
    - Calcula la vida según los fallos y cuándo se pierde.
    - Comprueba si la respuesta escrita es correcta.
+   - Elige frases al azar para la gallina sin repetir la anterior.
+   - Devuelve las notas de acierto por nivel y el destello de racha.
    - Dice cuál es el siguiente nivel.
    ============================================================ */
 
@@ -21,6 +23,43 @@ const PREGUNTAS_POR_NIVEL = 8;
 const FALLOS_PARA_PERDER = 4;
 const VIDA_INICIAL = 100;
 const VIDA_POR_FALLO = 25;
+
+/* Frases que dice la gallina en el bocadillo al acertar */
+const FRASES_ACIERTO = [
+  "¡CACARACUÁ!",
+  "¡PON-QUÉ!",
+  "¡MUY BIEN!",
+  "¡HUEVO PERFECTO!",
+  "¡AL TOQUE!",
+  "¡BRAVO!",
+];
+
+/* Exclamaciones que acompañan a la respuesta correcta al fallar */
+const FRASES_FALLO = ["¡CASI!", "¡UY!", "¿OTRA VEZ?", "¡CUIDADO!"];
+
+/*
+  Melodía de acierto de cada nivel: 3 notas (en Hz) que suben de
+  tono de nivel en nivel (Do, Re, Mi, Fa, Sol).
+*/
+const NOTAS_ACIERTO_NIVEL = {
+  1: [523, 659, 784],
+  2: [587, 740, 880],
+  3: [659, 830, 988],
+  4: [698, 880, 1047],
+  5: [784, 988, 1175],
+};
+
+/*
+  Notas extra de destello según la racha de aciertos seguidos:
+  - 3 o 4 aciertos: 2 notas
+  - 5, 6 o 7 aciertos: 3 notas
+  - 8 o más aciertos: 4 notas
+*/
+const DESTELLO_RACHA = {
+  3: [1047, 1319],
+  5: [1047, 1319, 1568],
+  8: [1047, 1319, 1568, 2093],
+};
 
 /*
   Rangos de las operaciones de cada nivel (de primero a quinto).
@@ -130,6 +169,66 @@ function esRespuestaCorrecta(texto, producto) {
 }
 
 /* ==========================================================
+   elegirFrase(lista, anterior, azar)
+   Devuelve una frase de la lista sin repetir la anterior.
+   Si la lista está vacía devuelve ""; si no hay forma de
+   evitar la repetición (lista de una sola frase), la repite.
+   ========================================================== */
+function elegirFrase(lista, anterior, azar) {
+  if (!lista || lista.length === 0) {
+    return "";
+  }
+  var opciones = [];
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i] !== anterior) {
+      opciones.push(lista[i]);
+    }
+  }
+  if (opciones.length === 0) {
+    return lista[0];
+  }
+  var tiro = typeof azar === "function" ? azar() : Math.random();
+  var indice = Math.floor(tiro * opciones.length);
+  if (indice < 0) {
+    indice = 0;
+  }
+  if (indice >= opciones.length) {
+    indice = opciones.length - 1;
+  }
+  return opciones[indice];
+}
+
+/* Frase de acierto para el bocadillo, sin repetir la anterior */
+function elegirFraseAcierto(anterior, azar) {
+  return elegirFrase(FRASES_ACIERTO, anterior, azar);
+}
+
+/* Exclamación de fallo, sin repetir la anterior */
+function elegirFraseFallo(anterior, azar) {
+  return elegirFrase(FRASES_FALLO, anterior, azar);
+}
+
+/* Devuelve una copia de las 3 notas de acierto del nivel */
+function notasAciertoNivel(nivel) {
+  var notas = NOTAS_ACIERTO_NIVEL[nivel] || NOTAS_ACIERTO_NIVEL[1];
+  return notas.slice();
+}
+
+/* Devuelve las notas extra de destello según la racha */
+function destelloRacha(racha) {
+  if (racha >= 8) {
+    return DESTELLO_RACHA[8].slice();
+  }
+  if (racha >= 5) {
+    return DESTELLO_RACHA[5].slice();
+  }
+  if (racha >= 3) {
+    return DESTELLO_RACHA[3].slice();
+  }
+  return [];
+}
+
+/* ==========================================================
    siguienteNivel(nivel)
    Devuelve el número del siguiente nivel, o null si ya se
    terminó el nivel 5 (victoria).
@@ -156,10 +255,18 @@ if (typeof module !== "undefined" && module.exports) {
     VIDA_INICIAL: VIDA_INICIAL,
     VIDA_POR_FALLO: VIDA_POR_FALLO,
     RANGOS_NIVEL: RANGOS_NIVEL,
+    FRASES_ACIERTO: FRASES_ACIERTO,
+    FRASES_FALLO: FRASES_FALLO,
+    NOTAS_ACIERTO_NIVEL: NOTAS_ACIERTO_NIVEL,
     generarPreguntasNivel: generarPreguntasNivel,
     vidaTrasFallos: vidaTrasFallos,
     esDerrota: esDerrota,
     esRespuestaCorrecta: esRespuestaCorrecta,
+    elegirFrase: elegirFrase,
+    elegirFraseAcierto: elegirFraseAcierto,
+    elegirFraseFallo: elegirFraseFallo,
+    notasAciertoNivel: notasAciertoNivel,
+    destelloRacha: destelloRacha,
     siguienteNivel: siguienteNivel,
   };
 }

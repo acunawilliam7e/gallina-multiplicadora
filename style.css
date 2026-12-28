@@ -399,9 +399,17 @@ body {
   font-size: 12px;
 }
 
+/* Caja de progreso: 8 huevos y contador debajo */
+.progreso-caja {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
 /* 8 huevos de progreso del nivel */
 .progreso-huevos {
-  align-self: center;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -414,6 +422,7 @@ body {
 }
 
 .huevo-progreso {
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -422,6 +431,69 @@ body {
 }
 
 .huevo-progreso svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Sello ✓/✗ que aparece encima del cascarón roto */
+.huevo-sello {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 15px;
+  height: 15px;
+  animation: sello-aparece 0.22s ease-out;
+}
+
+@keyframes sello-aparece {
+  from {
+    transform: scale(0.2) rotate(-12deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Contador de huevos rotos, aciertos y fallos */
+.contador-huevos {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  padding: 4px 10px;
+  background: var(--panel);
+  border: 3px solid #1B1B1B;
+  box-shadow: 3px 3px 0 #1B1B1B;
+  font-size: 8px;
+  line-height: 1.8;
+}
+
+.contador-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.contador-item--bien {
+  color: #1E7E34;
+}
+
+.contador-item--fallo {
+  color: #B71C1C;
+}
+
+.contador-icono {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+}
+
+.contador-icono svg {
   display: block;
   width: 100%;
   height: auto;
@@ -943,6 +1015,10 @@ body {
     line-height: 1.9;
   }
 
+  .progreso-caja {
+    gap: 4px;
+  }
+
   .progreso-huevos {
     gap: 4px;
     padding: 6px 8px;
@@ -951,6 +1027,18 @@ body {
   .huevo-progreso {
     width: 22px;
     height: 28px;
+  }
+
+  .huevo-sello {
+    right: -4px;
+    bottom: -2px;
+    width: 13px;
+    height: 13px;
+  }
+
+  .contador-huevos {
+    gap: 3px 8px;
+    padding: 3px 8px;
   }
 
   .zona-central {
@@ -999,6 +1087,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .nube,
   .bocadillo--visible,
+  .huevo-sello,
   .gallina--comer .gallina-dibujo,
   .gallina--girar,
   .gallina--rascar,

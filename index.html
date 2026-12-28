@@ -174,8 +174,22 @@
         </div>
       </div>
 
-      <!-- 8 huevos de progreso del nivel -->
-      <div id="progreso-huevos" class="progreso-huevos" role="img" aria-label="Huevos del nivel: 0 de 8 rotos"></div>
+      <!-- 8 huevos de progreso del nivel y contador de huevos rotos -->
+      <div class="progreso-caja">
+        <div id="progreso-huevos" class="progreso-huevos" role="img"
+             aria-label="Huevos del nivel: 0 de 8 rotos. 0 aciertos y 0 fallos."></div>
+        <p id="contador-huevos" class="contador-huevos" aria-hidden="true">
+          <span class="contador-texto">HUEVOS ROTOS: <strong id="contador-rotos">0/8</strong></span>
+          <span class="contador-item contador-item--bien">
+            <span id="icono-chulo" class="contador-icono"></span>
+            <span id="contador-bienes">0</span>
+          </span>
+          <span class="contador-item contador-item--fallo">
+            <span id="icono-equis" class="contador-icono"></span>
+            <span id="contador-fallos">0</span>
+          </span>
+        </p>
+      </div>
 
       <!-- Zona central: pregunta (izquierda) y gallina (derecha) -->
       <div class="zona-central">

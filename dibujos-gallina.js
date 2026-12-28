@@ -8,6 +8,7 @@
    - GALLINA_PIXELES: gallina amarilla con cresta roja.
    - HUEVOS_PIXELES: los 5 diseños de huevo (uno por nivel).
    - CASCARON_PIXELES: huevo roto para el progreso del nivel.
+   - CHULO_PIXELES y EQUIS_PIXELES: sellos de acierto y fallo.
    - NIDO_PIXELES: nido de paja.
 
    Los colores de la gallina salen de variables CSS para poder
@@ -57,6 +58,17 @@ const PALETA_NIDO = {
   t: "#D9A02B",
   a: "#F2C94C",
   b: "#9A6B16",
+};
+
+/* Paletas de los sellos de acierto (chulo verde) y fallo (equis roja) */
+const PALETA_CHULO = {
+  o: "#1B1B1B",
+  g: "#2FB344",
+};
+
+const PALETA_EQUIS = {
+  o: "#1B1B1B",
+  g: "#E53935",
 };
 
 /* Gallina (22 x 27 píxeles). Las letras i y d son las alas. */
@@ -201,6 +213,36 @@ const CASCARON_PIXELES = [
   "....ooooo....",
 ];
 
+/* Chulo verde (11 x 11 píxeles) para los huevos acertados */
+const CHULO_PIXELES = [
+  "...........",
+  ".......oooo",
+  "......ooggo",
+  "ooo..ooggoo",
+  "ogoooogggo.",
+  "gggoogggoo.",
+  "oggggggoo..",
+  "ooggggoo...",
+  ".ooggoo....",
+  "..oooo.....",
+  "...........",
+];
+
+/* Equis roja (11 x 11 píxeles) para los huevos fallados */
+const EQUIS_PIXELES = [
+  "oooo...oooo",
+  "oggoo.ooggo",
+  "ogggooogggo",
+  "oogggogggoo",
+  ".oogggggoo.",
+  "..oogggoo..",
+  ".oogggggoo.",
+  "oogggogggoo",
+  "ogggooogggo",
+  "oggoo.ooggo",
+  "oooo...oooo",
+];
+
 /* Nido de paja (36 x 11 píxeles) */
 const NIDO_PIXELES = [
   "......oao.......oaao.......oto......",
@@ -309,6 +351,30 @@ function crearCascaronSvg() {
   return (
     '<svg class="cascaron-svg" viewBox="0 0 13 8" aria-hidden="true" focusable="false" shape-rendering="crispEdges">' +
     crearSvgPixel(CASCARON_PIXELES, PALETA_HUEVO) +
+    "</svg>"
+  );
+}
+
+/* ==========================================================
+   crearChuloSvg()
+   Devuelve el SVG del chulo verde (acierto).
+   ========================================================== */
+function crearChuloSvg() {
+  return (
+    '<svg class="sello-svg" viewBox="0 0 11 11" aria-hidden="true" focusable="false" shape-rendering="crispEdges">' +
+    crearSvgPixel(CHULO_PIXELES, PALETA_CHULO) +
+    "</svg>"
+  );
+}
+
+/* ==========================================================
+   crearEquisSvg()
+   Devuelve el SVG de la equis roja (fallo).
+   ========================================================== */
+function crearEquisSvg() {
+  return (
+    '<svg class="sello-svg" viewBox="0 0 11 11" aria-hidden="true" focusable="false" shape-rendering="crispEdges">' +
+    crearSvgPixel(EQUIS_PIXELES, PALETA_EQUIS) +
     "</svg>"
   );
 }
