@@ -3,9 +3,10 @@
    ------------------------------------------------------------
    - Estética retro GBA: colores planos, bordes negros gruesos
      y sombras sólidas sin difuminar.
-   - El fondo de granja es el SVG fijo de index.html.
-   - La gallina, los huevos y el nido son SVG generados por
-     dibujos-gallina.js (pixel art original).
+   - El fondo de granja es un SVG que cambia según la granja
+     (amanecer, maizal, arroyo, molino o colina de noche).
+   - La gallina, los huevos, los jefes y el nido son SVG generados
+     por dibujos-gallina.js (pixel art original).
    - La gallina cambia de color con variables CSS:
        * acierto -> verde
        * fallo   -> rojo
@@ -93,6 +94,29 @@ body {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  overflow: hidden;
+}
+
+.fondo-granja svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Aspas del molino (nivel 4): giran despacio sobre su centro */
+.aspa {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aspa-gira 12s linear infinite;
+}
+
+@keyframes aspa-gira {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Nubes que flotan despacio */
@@ -260,6 +284,99 @@ body {
   left: 0;
   top: 0;
   color: #C8372D;
+}
+
+/* ==========================================================
+   HISTORIA DE LA GRANJA (antes de cada nivel)
+   ========================================================== */
+.pantalla--historia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.historia-nivel {
+  margin: 0;
+  padding: 6px 12px;
+  background: var(--panel);
+  border: var(--borde-fino) solid #1B1B1B;
+  box-shadow: var(--sombra-chica);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+
+.historia-granja {
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: var(--borde) solid #1B1B1B;
+  box-shadow: var(--sombra);
+  font-size: clamp(13px, 3.4vw, 20px);
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+
+.historia-escena {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 20px;
+  width: 100%;
+  padding: 16px;
+}
+
+.jefe-caja {
+  flex: 0 0 auto;
+  width: 128px;
+  padding: 10px;
+  background: #FFFDF5;
+  border: var(--borde-fino) solid #1B1B1B;
+  box-shadow: var(--sombra-chica);
+}
+
+.jefe-dibujo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.historia-texto-caja {
+  flex: 1 1 220px;
+  min-width: 0;
+  text-align: left;
+}
+
+.historia-jefe-nombre {
+  margin: 0 0 10px;
+  font-size: clamp(10px, 2.6vw, 14px);
+  line-height: 1.6;
+  letter-spacing: 1px;
+  color: #7A4A00;
+}
+
+.historia-texto {
+  margin: 0;
+  font-size: 10px;
+  line-height: 2;
+}
+
+.historia-nota {
+  margin: 0;
+  padding: 8px 12px;
+  background: #FFF3B0;
+  border: 3px solid #1B1B1B;
+  box-shadow: 3px 3px 0 #1B1B1B;
+  font-size: 8px;
+  line-height: 1.8;
+  color: #7A4A00;
 }
 
 /* ==========================================================
@@ -537,6 +654,29 @@ body {
   opacity: 1;
   visibility: visible;
   transform: none;
+}
+
+/* Pregunta 8 (huevo dorado): panel y aviso del reto del jefe */
+.panel--jefe {
+  border-color: #7A4A00;
+  background: #FFFDF5;
+}
+
+.jefe-pregunta {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: #FFF3B0;
+  border: 3px solid #1B1B1B;
+  box-shadow: 3px 3px 0 #1B1B1B;
+  font-size: 9px;
+  line-height: 1.7;
+  letter-spacing: 1px;
+  text-align: center;
+  color: #7A4A00;
+}
+
+.jefe-pregunta[hidden] {
+  display: none;
 }
 
 .pregunta-operacion {
@@ -969,6 +1109,25 @@ body {
   line-height: 2;
 }
 
+.huevos-victoria {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.huevo-victoria {
+  display: block;
+  width: 36px;
+}
+
+.huevo-victoria svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .gallina-victoria {
   width: 120px;
 }
@@ -1058,6 +1217,48 @@ body {
     padding: 14px 12px 12px;
   }
 
+  .jefe-pregunta {
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    font-size: 8px;
+  }
+
+  .pantalla--historia {
+    gap: 10px;
+  }
+
+  .historia-granja {
+    padding: 10px 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .historia-escena {
+    gap: 10px 14px;
+    padding: 12px 10px;
+  }
+
+  .jefe-caja {
+    width: 104px;
+  }
+
+  .historia-texto-caja {
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  .historia-texto {
+    font-size: 9px;
+    line-height: 1.9;
+  }
+
+  .historia-nota {
+    font-size: 7px;
+  }
+
+  .huevo-victoria {
+    width: 30px;
+  }
+
   .zona-gallina {
     width: 200px;
   }
@@ -1086,6 +1287,7 @@ body {
    ========================================================== */
 @media (prefers-reduced-motion: reduce) {
   .nube,
+  .aspa,
   .bocadillo--visible,
   .huevo-sello,
   .gallina--comer .gallina-dibujo,

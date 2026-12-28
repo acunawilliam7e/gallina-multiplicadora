@@ -12,6 +12,7 @@
    - Comprueba si la respuesta escrita es correcta.
    - Elige frases al azar para la gallina sin repetir la anterior.
    - Devuelve las notas de acierto por nivel y el destello de racha.
+   - Guarda los datos del modo historia (granjas, jefes y textos).
    - Dice cuál es el siguiente nivel.
    ============================================================ */
 
@@ -72,6 +73,39 @@ const RANGOS_NIVEL = {
   4: { aMin: 10, aMax: 99, bMin: 10, bMax: 99 },
   5: { aMin: 100, aMax: 999, bMin: 10, bMax: 99 },
 };
+
+/*
+  Modo historia: una granja por nivel. Cada granja tiene su nombre,
+  el jefe que cuida el huevo dorado y un texto corto para la
+  pantalla de historia previa al nivel.
+*/
+const GRANJAS = [
+  {
+    nombre: "GRANJA DEL AMANECER",
+    jefe: "EL RATÓN TRAVIESO",
+    historia: "Doña Clueca despierta con el sol. ¡El Ratón Travieso escondió sus huevos!",
+  },
+  {
+    nombre: "GRANJA DEL MAIZAL",
+    jefe: "EL ESPANTAPÁJAROS DORMILÓN",
+    historia: "Al mediodía, el maíz cruje. El Espantapájaros Dormilón cuida el huevo dorado.",
+  },
+  {
+    nombre: "GRANJA DEL ARROYO",
+    jefe: "EL ZORRO ASTUTO",
+    historia: "Por la tarde brilla el arroyo. El Zorro Astuto vigila el huevo dorado.",
+  },
+  {
+    nombre: "GRANJA DEL MOLINO",
+    jefe: "EL CUERVO GRANJERO",
+    historia: "El sol se esconde tras el molino. El Cuervo Granjero grazna desde el tejado.",
+  },
+  {
+    nombre: "GRANJA DE LA COLINA",
+    jefe: "EL TORO BRAVO",
+    historia: "Noche de estrellas en la colina. ¡El Toro Bravo cuida el último huevo dorado!",
+  },
+];
 
 /* ==========================================================
    enteroEntre(minimo, maximo, azar)
@@ -229,6 +263,27 @@ function destelloRacha(racha) {
 }
 
 /* ==========================================================
+   granjaDeNivel(nivel)
+   Devuelve los datos de la granja del nivel (1 a 5), o null si
+   el nivel no existe.
+   ========================================================== */
+function granjaDeNivel(nivel) {
+  if (typeof nivel !== "number" || nivel < 1 || nivel > GRANJAS.length || Math.floor(nivel) !== nivel) {
+    return null;
+  }
+  return GRANJAS[nivel - 1];
+}
+
+/* ==========================================================
+   esPreguntaJefe(indice)
+   La última pregunta del nivel (índice 7, la número 8) es el
+   reto del jefe con el huevo dorado.
+   ========================================================== */
+function esPreguntaJefe(indice) {
+  return indice === PREGUNTAS_POR_NIVEL - 1;
+}
+
+/* ==========================================================
    siguienteNivel(nivel)
    Devuelve el número del siguiente nivel, o null si ya se
    terminó el nivel 5 (victoria).
@@ -258,7 +313,10 @@ if (typeof module !== "undefined" && module.exports) {
     FRASES_ACIERTO: FRASES_ACIERTO,
     FRASES_FALLO: FRASES_FALLO,
     NOTAS_ACIERTO_NIVEL: NOTAS_ACIERTO_NIVEL,
+    GRANJAS: GRANJAS,
     generarPreguntasNivel: generarPreguntasNivel,
+    granjaDeNivel: granjaDeNivel,
+    esPreguntaJefe: esPreguntaJefe,
     vidaTrasFallos: vidaTrasFallos,
     esDerrota: esDerrota,
     esRespuestaCorrecta: esRespuestaCorrecta,

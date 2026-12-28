@@ -11,8 +11,11 @@
      los fallos (rojo, rascar y aletear, respuesta correcta).
    - Reproduce sonidos básicos con Web Audio (sin archivos):
      melodía distinta por nivel y destello según la racha.
-   - Cambia entre portada, partida, nivel completado, victoria
-     y derrota.
+   - Modo historia: presenta cada granja con Doña Clueca y su
+     jefe, pinta el paisaje de la granja y marca el 8.º huevo
+     como dorado (reto del jefe).
+   - Cambia entre portada, historia, partida, nivel completado,
+     victoria y derrota.
 
    Orden de carga en index.html:
    logica-gallina.js -> dibujos-gallina.js -> app.js
@@ -177,17 +180,27 @@ const estado = {
    ========================================================== */
 const dom = {
   portada: document.getElementById("pantalla-portada"),
+  historia: document.getElementById("pantalla-historia"),
   juego: document.getElementById("pantalla-juego"),
   nivel: document.getElementById("pantalla-nivel"),
   victoria: document.getElementById("pantalla-victoria"),
   derrota: document.getElementById("pantalla-derrota"),
 
   botonEmpezar: document.getElementById("boton-empezar"),
+  botonJugarHistoria: document.getElementById("boton-jugar-historia"),
   botonSiguiente: document.getElementById("boton-siguiente"),
   botonJugarDeNuevo: document.getElementById("boton-jugar-de-nuevo"),
   botonReintentar: document.getElementById("boton-reintentar"),
   botonSonido: document.getElementById("boton-sonido"),
   botonComprobar: document.getElementById("boton-comprobar"),
+
+  fondoGranja: document.getElementById("fondo-granja"),
+  historiaNivel: document.getElementById("historia-nivel"),
+  historiaGranja: document.getElementById("historia-granja"),
+  historiaJefe: document.getElementById("historia-jefe"),
+  historiaJefeNombre: document.getElementById("historia-jefe-nombre"),
+  historiaTexto: document.getElementById("historia-texto"),
+  huevosVictoria: document.getElementById("huevos-victoria"),
 
   tituloNivelCompletado: document.getElementById("titulo-nivel-completado"),
   textoNivel: document.getElementById("texto-nivel"),
@@ -209,6 +222,7 @@ const dom = {
   huevoSvgArriba: document.getElementById("huevo-svg-arriba"),
   huevoSvgAbajo: document.getElementById("huevo-svg-abajo"),
   panelPregunta: document.getElementById("panel-pregunta"),
+  jefePregunta: document.getElementById("jefe-pregunta"),
   textoPregunta: document.getElementById("texto-pregunta"),
   campoRespuesta: document.getElementById("campo-respuesta"),
   textoAyuda: document.getElementById("texto-ayuda"),
@@ -229,10 +243,44 @@ const dom = {
    ========================================================== */
 function mostrarPantalla(nombre) {
   dom.portada.hidden = nombre !== "portada";
+  dom.historia.hidden = nombre !== "historia";
   dom.juego.hidden = nombre !== "juego";
   dom.nivel.hidden = nombre !== "nivel";
   dom.victoria.hidden = nombre !== "victoria";
   dom.derrota.hidden = nombre !== "derrota";
+}
+
+/* ==========================================================
+   FONDO Y HISTORIA DE LA GRANJA
+   ========================================================== */
+function pintarFondo(nivel) {
+  dom.fondoGranja.innerHTML = crearFondoGranjaSvg(nivel);
+}
+
+/* Muestra la presentación de la granja antes de empezar el nivel */
+function mostrarHistoria(nivel) {
+  var granja = granjaDeNivel(nivel);
+  if (!granja) {
+    nivel = 1;
+    granja = granjaDeNivel(1);
+  }
+  estado.nivel = nivel;
+  pintarFondo(nivel);
+  dom.historiaNivel.textContent = "NIVEL " + nivel + " / " + NIVELES;
+  dom.historiaGranja.textContent = granja.nombre;
+  dom.historiaJefe.innerHTML = crearJefeSvg(nivel);
+  dom.historiaJefeNombre.textContent = granja.jefe;
+  dom.historiaTexto.textContent = granja.historia;
+  dom.jefePregunta.hidden = true;
+  dom.jefePregunta.textContent = "";
+  dom.panelPregunta.classList.remove("panel--jefe");
+  mostrarPantalla("historia");
+  dom.botonJugarHistoria.focus();
+  anunciar(
+    "Nivel " + nivel + " de " + NIVELES + ". " + granja.nombre + ". " +
+      granja.jefe + ": " + granja.historia +
+      " El huevo 8 es dorado. Pulsa A JUGAR."
+  );
 }
 
 /* Anuncia un texto a los lectores de pantalla */
@@ -282,7 +330,8 @@ function actualizarContadorHuevos() {
   dom.progresoHuevos.setAttribute(
     "aria-label",
     "Huevos del nivel: " + rotos + " de " + PREGUNTAS_POR_NIVEL + " rotos. " +
-      estado.aciertos + " aciertos y " + estado.fallos + " fallos."
+      estado.aciertos + " aciertos y " + estado.fallos + " fallos. " +
+      "El huevo 8 es dorado: reto del jefe."
   );
 }
 
@@ -290,8 +339,14 @@ function pintarHuevosProgreso() {
   dom.progresoHuevos.innerHTML = "";
   for (var i = 0; i < PREGUNTAS_POR_NIVEL; i++) {
     var huevo = document.createElement("span");
-    huevo.className = "huevo-progreso";
-    huevo.innerHTML = crearHuevoSvg(estado.nivel);
+    if (esPreguntaJefe(i)) {
+      /* El 8.º huevo es dorado: reto del jefe de la granja */
+      huevo.className = "huevo-progreso huevo-progreso--dorado";
+      huevo.innerHTML = crearHuevoDoradoSvg();
+    } else {
+      huevo.className = "huevo-progreso";
+      huevo.innerHTML = crearHuevoSvg(estado.nivel);
+    }
     dom.progresoHuevos.appendChild(huevo);
   }
   actualizarContadorHuevos();
@@ -368,9 +423,8 @@ function empezarNivel(nivel) {
   dom.gallina.classList.remove("gallina--acierto", "gallina--fallo");
   dom.panelPregunta.classList.remove("visible");
 
-  /* Cada nivel usa su diseño de huevo */
-  dom.huevoSvgArriba.innerHTML = crearHuevoSvg(nivel);
-  dom.huevoSvgAbajo.innerHTML = crearHuevoSvg(nivel);
+  /* Paisaje propio de la granja */
+  pintarFondo(nivel);
 
   actualizarHud();
   actualizarNivel();
@@ -386,6 +440,8 @@ function pedirPregunta() {
     return;
   }
   estado.bloqueado = true;
+  var esJefe = esPreguntaJefe(estado.indice);
+  var granja = granjaDeNivel(estado.nivel);
   dom.textoPregunta.textContent = pregunta.a + " × " + pregunta.b;
   dom.campoRespuesta.value = "";
   dom.campoRespuesta.disabled = true;
@@ -393,12 +449,30 @@ function pedirPregunta() {
   ponerAyuda("", "");
   dom.panelPregunta.classList.remove("visible");
 
+  /* El 8.º huevo es dorado y muestra el reto del jefe */
+  if (esJefe && granja) {
+    dom.jefePregunta.textContent = "¡RETO DEL JEFE! " + granja.jefe;
+    dom.jefePregunta.hidden = false;
+    dom.panelPregunta.classList.add("panel--jefe");
+    dom.huevoSvgArriba.innerHTML = crearHuevoDoradoSvg();
+    dom.huevoSvgAbajo.innerHTML = crearHuevoDoradoSvg();
+  } else {
+    dom.jefePregunta.textContent = "";
+    dom.jefePregunta.hidden = true;
+    dom.panelPregunta.classList.remove("panel--jefe");
+    dom.huevoSvgArriba.innerHTML = crearHuevoSvg(estado.nivel);
+    dom.huevoSvgAbajo.innerHTML = crearHuevoSvg(estado.nivel);
+  }
+
   /* Huevo entero y animación de rotura (se reinicia a la fuerza) */
   dom.huevoPregunta.classList.remove("oculto");
   dom.huevoPregunta.classList.remove("huevo-pregunta--rompiendo");
   void dom.huevoPregunta.offsetWidth;
   dom.huevoPregunta.classList.add("huevo-pregunta--rompiendo");
-  anunciar("Pregunta: " + pregunta.a + " por " + pregunta.b + ".");
+  anunciar(
+    (esJefe && granja ? "¡Reto del jefe! " + granja.jefe + ". " : "") +
+      "Pregunta: " + pregunta.a + " por " + pregunta.b + "."
+  );
 
   var espera = movimientoReducido ? MS_ROTURA_HUEVO_REDUCIDO : MS_ROTURA_HUEVO;
   window.setTimeout(function () {
@@ -531,7 +605,7 @@ function terminarNivel() {
     sonido.victoria();
     mostrarPantalla("victoria");
     dom.botonJugarDeNuevo.focus();
-    anunciar("¡Ganaste! Completaste los 5 niveles.");
+    anunciar("¡Ganaste! Doña Clueca completó las 5 granjas y recuperó los 5 huevos dorados.");
     return;
   }
   sonido.nivel();
@@ -565,6 +639,14 @@ function iniciar() {
   dom.gallinaPortada.innerHTML = crearGallinaSvg();
   dom.gallinaVictoria.innerHTML = crearGallinaSvg();
   dom.nido.innerHTML = crearNidoSvg();
+  pintarFondo(1);
+
+  /* 5 huevos dorados de la victoria */
+  var dorados = "";
+  for (var i = 0; i < NIVELES; i++) {
+    dorados += '<span class="huevo-victoria">' + crearHuevoDoradoSvg() + "</span>";
+  }
+  dom.huevosVictoria.innerHTML = dorados;
 
   /* Sellos ✓ y ✗ del contador */
   dom.iconoChulo.innerHTML = crearChuloSvg();
@@ -575,17 +657,22 @@ function iniciar() {
 
   dom.botonEmpezar.addEventListener("click", function () {
     sonido.desbloquear();
-    empezarNivel(1);
+    mostrarHistoria(1);
+  });
+
+  dom.botonJugarHistoria.addEventListener("click", function () {
+    sonido.desbloquear();
+    empezarNivel(estado.nivel);
   });
 
   dom.botonSiguiente.addEventListener("click", function () {
     sonido.desbloquear();
-    empezarNivel(estado.nivel + 1);
+    mostrarHistoria(estado.nivel + 1);
   });
 
   dom.botonJugarDeNuevo.addEventListener("click", function () {
     sonido.desbloquear();
-    empezarNivel(1);
+    mostrarHistoria(1);
   });
 
   dom.botonReintentar.addEventListener("click", function () {
