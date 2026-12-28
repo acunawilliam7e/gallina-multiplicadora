@@ -1,0 +1,1021 @@
+/* ============================================================
+   LA GALLINA MULTIPLICADORA - HOJA DE ESTILOS
+   ------------------------------------------------------------
+   - Estética retro GBA: colores planos, bordes negros gruesos
+     y sombras sólidas sin difuminar.
+   - El fondo de granja es el SVG fijo de index.html.
+   - La gallina, los huevos y el nido son SVG generados por
+     dibujos-gallina.js (pixel art original).
+   - La gallina cambia de color con variables CSS:
+       * acierto -> verde
+       * fallo   -> rojo
+   - Con prefers-reduced-motion se desactivan las animaciones
+     fuertes; el resultado se sigue viendo por color y texto.
+   ============================================================ */
+
+/* Fuente local en la misma carpeta (copia de Press_Start_2P con su licencia
+   OFL.txt): así la carpeta GALLINA_MULTIPLICADORA se puede subir sola a
+   GitHub Pages y se ve igual que con doble clic. */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("PressStart2P-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --fondo: #333333;
+  --panel: #F7F4E8;
+  --panel-claro: #FFFFFF;
+  --texto: #1B1B1B;
+  --borde: 6px;
+  --borde-fino: 4px;
+  --sombra: 6px 6px 0 #1B1B1B;
+  --sombra-chica: 4px 4px 0 #1B1B1B;
+  --acento: #FF8C1F;
+  --acento-claro: #FFA64A;
+  --foco: #FFD93B;
+  --verde: #3DBB4A;
+  --rojo: #E53935;
+  --amarillo: #FFD93B;
+
+  /* Colores de la gallina (amarilla en reposo) */
+  --gallina-contorno: #3D2E0F;
+  --gallina-cuerpo: #FFDE3B;
+  --gallina-brillo: #FFF291;
+  --gallina-sombra: #E8B01E;
+  --gallina-cresta: #F0414B;
+  --gallina-cresta-sombra: #C22B38;
+  --gallina-pico: #FF8C1F;
+  --gallina-pico-sombra: #D2620F;
+  --gallina-ojo: #1D1A14;
+  --gallina-patas: #FF8C1F;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 18px 14px 32px;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Press Start 2P", "Courier New", monospace;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Texto solo para lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================
+   FONDO DE GRANJA
+   ========================================================== */
+.fondo-granja {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Nubes que flotan despacio */
+.nube {
+  animation: nube-flota 9s ease-in-out infinite alternate;
+}
+
+.nube--2 {
+  animation-duration: 12s;
+  animation-delay: -3s;
+}
+
+.nube--3 {
+  animation-duration: 10s;
+  animation-delay: -6s;
+}
+
+@keyframes nube-flota {
+  from {
+    transform: translateX(-10px);
+  }
+  to {
+    transform: translateX(12px);
+  }
+}
+
+/* ==========================================================
+   CONTENEDOR PRINCIPAL
+   ========================================================== */
+.juego {
+  position: relative;
+  z-index: 1;
+  max-width: 860px;
+  margin: 0 auto;
+  min-height: calc(100vh - 50px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.pantalla[hidden] {
+  display: none !important;
+}
+
+/* Piezas comunes */
+.panel {
+  background: var(--panel);
+  border: var(--borde) solid #1B1B1B;
+  box-shadow: var(--sombra);
+}
+
+.boton {
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: var(--acento);
+  color: var(--texto);
+  border: var(--borde-fino) solid #1B1B1B;
+  box-shadow: var(--sombra-chica);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.1s, transform 0.08s, box-shadow 0.08s;
+}
+
+.boton:hover {
+  background: var(--acento-claro);
+}
+
+.boton:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 #1B1B1B;
+}
+
+.boton:focus-visible {
+  outline: 4px solid var(--foco);
+  outline-offset: 3px;
+}
+
+.boton:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.boton:disabled:hover {
+  background: var(--acento);
+}
+
+.boton--grande {
+  min-width: 240px;
+  padding: 16px 22px;
+  font-size: 12px;
+}
+
+.boton--comprobar {
+  white-space: nowrap;
+}
+
+/* ==========================================================
+   PORTADA
+   ========================================================== */
+.pantalla--portada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.gallina-portada {
+  width: 110px;
+}
+
+.gallina-portada svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.titulo {
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--panel);
+  border: var(--borde) solid #1B1B1B;
+  box-shadow: var(--sombra);
+  font-size: clamp(15px, 3.6vw, 24px);
+  letter-spacing: 2px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.reglas {
+  width: 100%;
+  max-width: 640px;
+  padding: 16px 18px;
+}
+
+.reglas-titulo {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.reglas-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 10px;
+  line-height: 2;
+}
+
+.reglas-lista li {
+  position: relative;
+  margin-bottom: 4px;
+  padding-left: 2em;
+}
+
+/* Viñeta retro con el signo ">" de la fuente */
+.reglas-lista li::before {
+  content: ">";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #C8372D;
+}
+
+/* ==========================================================
+   PANTALLA DE JUEGO
+   ========================================================== */
+.pantalla--juego {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 8px;
+}
+
+/* Barra superior: nivel, niveles completados y sonido */
+.barra-superior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nivel-caja {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: var(--borde-fino) solid #1B1B1B;
+  box-shadow: var(--sombra-chica);
+}
+
+.texto-nivel {
+  font-size: 11px;
+}
+
+.niveles-completados {
+  display: flex;
+  gap: 4px;
+}
+
+.nivel-marca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 8px;
+  border: 3px solid #1B1B1B;
+  background: #D8D2C0;
+  color: #77705F;
+}
+
+.nivel-marca--actual {
+  background: var(--amarillo);
+  color: var(--texto);
+}
+
+.nivel-marca--completado {
+  background: var(--verde);
+  color: #FFFFFF;
+}
+
+.boton--sonido {
+  background: var(--panel-claro);
+  font-size: 9px;
+  padding: 10px 12px;
+}
+
+.boton--sonido:hover {
+  background: #FFF3C4;
+}
+
+/* HUD: vida y fallos */
+.hud {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.hud-vida,
+.hud-fallos {
+  border-width: var(--borde-fino);
+  box-shadow: var(--sombra-chica);
+}
+
+.hud-vida {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 12px 10px;
+}
+
+.hud-fila {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 9px;
+}
+
+.barra-vida {
+  height: 18px;
+  background: #FFFFFF;
+  border: 3px solid #1B1B1B;
+  overflow: hidden;
+}
+
+.relleno-vida {
+  width: 100%;
+  height: 100%;
+  background: var(--verde);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.relleno-vida.vida-media {
+  background: var(--amarillo);
+}
+
+.relleno-vida.vida-baja {
+  background: var(--rojo);
+}
+
+.hud-fallos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 92px;
+  padding: 8px 10px;
+}
+
+.hud-etiqueta {
+  font-size: 8px;
+}
+
+.texto-fallos {
+  font-size: 12px;
+}
+
+/* 8 huevos de progreso del nivel */
+.progreso-huevos {
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border: var(--borde-fino) solid #1B1B1B;
+  box-shadow: var(--sombra-chica);
+}
+
+.huevo-progreso {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 24px;
+  height: 30px;
+}
+
+.huevo-progreso svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ==========================================================
+   ZONA CENTRAL: PREGUNTA + GALLINA
+   ========================================================== */
+.zona-central {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px 22px;
+}
+
+/* --- Pregunta --- */
+.zona-pregunta {
+  position: relative;
+  flex: 1 1 340px;
+  max-width: 470px;
+  min-height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panel--pregunta {
+  width: 100%;
+  padding: 16px 16px 14px;
+  background: var(--panel-claro);
+  border-width: var(--borde-fino);
+  box-shadow: var(--sombra);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.94);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.panel--pregunta.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.pregunta-operacion {
+  margin: 0 0 14px;
+  font-size: clamp(18px, 4.6vw, 28px);
+  letter-spacing: 2px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.respuesta-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.campo-respuesta {
+  flex: 1 1 110px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 10px;
+  font-family: inherit;
+  font-size: 16px;
+  text-align: center;
+  color: var(--texto);
+  background: #FFFDF5;
+  border: var(--borde-fino) solid #1B1B1B;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.12);
+}
+
+.campo-respuesta:focus-visible {
+  outline: 4px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.campo-respuesta:disabled {
+  background: #E8E4D8;
+}
+
+.texto-ayuda {
+  margin: 10px 0 0;
+  min-height: 16px;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.texto-ayuda--bien {
+  color: #1E7E34;
+}
+
+.texto-ayuda--fallo {
+  color: #B71C1C;
+}
+
+/* --- Huevo de la pregunta (dos mitades que se rompen) --- */
+.huevo-pregunta {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 2;
+  width: 138px;
+  height: 170px;
+  pointer-events: none;
+}
+
+.huevo-pregunta.oculto {
+  display: none;
+}
+
+.huevo-mitad {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+}
+
+.huevo-mitad--arriba {
+  top: 0;
+}
+
+.huevo-mitad--abajo {
+  bottom: 0;
+}
+
+.huevo-dibujo {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  line-height: 0;
+}
+
+.huevo-mitad--arriba .huevo-dibujo {
+  top: 0;
+}
+
+.huevo-mitad--abajo .huevo-dibujo {
+  bottom: 0;
+}
+
+.huevo-dibujo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Animación de romper el huevo: tiembla y se abre en dos */
+.huevo-pregunta--rompiendo .huevo-mitad--arriba {
+  animation: huevo-arriba 0.75s ease-in forwards;
+}
+
+.huevo-pregunta--rompiendo .huevo-mitad--abajo {
+  animation: huevo-abajo 0.75s ease-in forwards;
+}
+
+@keyframes huevo-arriba {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate(-4px, 0) rotate(-3deg);
+  }
+  30% {
+    transform: translate(4px, 0) rotate(3deg);
+  }
+  45% {
+    transform: translate(-3px, 0) rotate(-2deg);
+  }
+  60% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(-16px, -48px) rotate(-26deg);
+    opacity: 0;
+  }
+}
+
+@keyframes huevo-abajo {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate(4px, 0) rotate(3deg);
+  }
+  30% {
+    transform: translate(-4px, 0) rotate(-3deg);
+  }
+  45% {
+    transform: translate(3px, 0) rotate(2deg);
+  }
+  60% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate(16px, 34px) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+/* --- Gallina --- */
+.zona-gallina {
+  flex: 0 0 auto;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bocadillo {
+  position: relative;
+  z-index: 3;
+  min-height: 34px;
+  max-width: 220px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  background: #FFFFFF;
+  border: var(--borde-fino) solid #1B1B1B;
+  box-shadow: 3px 3px 0 #1B1B1B;
+  font-size: 9px;
+  line-height: 1.6;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.bocadillo--visible {
+  visibility: visible;
+  opacity: 1;
+  animation: bocadillo-pop 0.22s ease-out;
+}
+
+.bocadillo--bien {
+  background: #E8FFE0;
+}
+
+.bocadillo--fallo {
+  background: #FFE4E1;
+}
+
+@keyframes bocadillo-pop {
+  from {
+    transform: scale(0.8);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.gallina {
+  position: relative;
+  z-index: 2;
+  width: 180px;
+  transform-origin: 50% 100%;
+}
+
+.gallina-dibujo {
+  transform-origin: 50% 100%;
+}
+
+.gallina-dibujo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.nido {
+  position: relative;
+  z-index: 1;
+  width: 250px;
+  margin-top: -32px;
+}
+
+.nido svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* La gallina se tiñe de verde al acertar */
+.gallina--acierto {
+  --gallina-cuerpo: #7CE04A;
+  --gallina-brillo: #C8FF9E;
+  --gallina-sombra: #46B02A;
+}
+
+/* La gallina se tiñe de rojo al fallar */
+.gallina--fallo {
+  --gallina-cuerpo: #FF6B5A;
+  --gallina-brillo: #FFB3A8;
+  --gallina-sombra: #C63A2C;
+}
+
+.gallina--comer .gallina-dibujo {
+  animation: gallina-comer 0.5s ease-in-out;
+}
+
+.gallina--girar {
+  animation: gallina-girar 0.7s ease-in-out;
+}
+
+.gallina--rascar {
+  animation: gallina-rascar 0.16s ease-in-out 3 alternate;
+}
+
+.gallina--aletear .ala--izq {
+  transform-box: fill-box;
+  transform-origin: 100% 0%;
+  animation: gallina-aletear-izq 0.16s ease-in-out 4 alternate;
+}
+
+.gallina--aletear .ala--der {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: gallina-aletear-der 0.16s ease-in-out 4 alternate;
+}
+
+@keyframes gallina-comer {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  25% {
+    transform: translateY(4px) scaleY(0.94);
+  }
+  50% {
+    transform: translateY(0) scaleY(1);
+  }
+  75% {
+    transform: translateY(4px) scaleY(0.94);
+  }
+}
+
+@keyframes gallina-girar {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gallina-rascar {
+  from {
+    transform: rotate(-7deg) translateY(3px);
+  }
+  to {
+    transform: rotate(6deg) translateY(1px);
+  }
+}
+
+@keyframes gallina-aletear-izq {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(28deg);
+  }
+}
+
+@keyframes gallina-aletear-der {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-28deg);
+  }
+}
+
+/* Granos de maíz que saltan al pico al acertar */
+.granos-maiz {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.grano {
+  position: absolute;
+  left: -4px;
+  top: -6px;
+  width: 9px;
+  height: 11px;
+  background: #FFD93B;
+  border: 2px solid #3D2E0F;
+  opacity: 0;
+}
+
+.granos-maiz--activo .grano {
+  animation: grano-vuela 0.55s ease-in forwards;
+}
+
+.granos-maiz--activo .grano:nth-child(1) {
+  --gx: -52px;
+  --gy: 34px;
+  animation-delay: 0s;
+}
+
+.granos-maiz--activo .grano:nth-child(2) {
+  --gx: -34px;
+  --gy: 46px;
+  animation-delay: 0.08s;
+}
+
+.granos-maiz--activo .grano:nth-child(3) {
+  --gx: -18px;
+  --gy: 38px;
+  animation-delay: 0.16s;
+}
+
+@keyframes grano-vuela {
+  0% {
+    opacity: 0;
+    transform: translate(var(--gx), var(--gy)) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -2px) scale(0.4);
+  }
+}
+
+/* ==========================================================
+   PANTALLAS DE RESULTADO (nivel, victoria y derrota)
+   ========================================================== */
+.pantalla--resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 30px 22px;
+  background: var(--panel);
+  border: var(--borde) solid #1B1B1B;
+  box-shadow: var(--sombra);
+  text-align: center;
+}
+
+.resultado-titulo {
+  margin: 0;
+  font-size: clamp(16px, 4.5vw, 26px);
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+
+.resultado-titulo--victoria {
+  color: #1E7E34;
+}
+
+.resultado-titulo--derrota {
+  color: #B71C1C;
+}
+
+.resultado-texto {
+  margin: 0;
+  font-size: 10px;
+  line-height: 2;
+}
+
+.gallina-victoria {
+  width: 120px;
+}
+
+.gallina-victoria svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ==========================================================
+   MÓVIL (560 px o menos)
+   ========================================================== */
+@media (max-width: 560px) {
+  body {
+    padding: 12px 10px 24px;
+  }
+
+  .juego {
+    min-height: calc(100vh - 36px);
+    gap: 12px;
+  }
+
+  .pantalla--juego {
+    gap: 8px;
+  }
+
+  /* En pantallas estrechas la barra se parte en dos filas centradas */
+  .barra-superior {
+    justify-content: center;
+  }
+
+  .titulo {
+    padding: 12px 12px;
+    letter-spacing: 1px;
+  }
+
+  .reglas {
+    padding: 14px 12px;
+  }
+
+  .reglas-lista {
+    font-size: 9px;
+    line-height: 1.9;
+  }
+
+  .progreso-huevos {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .huevo-progreso {
+    width: 22px;
+    height: 28px;
+  }
+
+  .zona-central {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .zona-pregunta {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 420px;
+    min-height: 200px;
+  }
+
+  .panel--pregunta {
+    padding: 14px 12px 12px;
+  }
+
+  .zona-gallina {
+    width: 200px;
+  }
+
+  .gallina {
+    width: 122px;
+  }
+
+  .nido {
+    width: 186px;
+    margin-top: -22px;
+  }
+
+  .bocadillo {
+    max-width: 190px;
+    font-size: 8px;
+  }
+
+  .boton--grande {
+    min-width: 200px;
+  }
+}
+
+/* ==========================================================
+   MENOS MOVIMIENTO: sin giros ni animaciones fuertes
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .nube,
+  .bocadillo--visible,
+  .gallina--comer .gallina-dibujo,
+  .gallina--girar,
+  .gallina--rascar,
+  .gallina--aletear .ala--izq,
+  .gallina--aletear .ala--der,
+  .granos-maiz--activo .grano,
+  .huevo-pregunta--rompiendo .huevo-mitad--arriba,
+  .huevo-pregunta--rompiendo .huevo-mitad--abajo {
+    animation: none !important;
+  }
+
+  .granos-maiz {
+    display: none;
+  }
+
+  .panel--pregunta,
+  .relleno-vida {
+    transition: none;
+  }
+}

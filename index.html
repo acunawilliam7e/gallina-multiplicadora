@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  LA GALLINA MULTIPLICADORA
+  ------------------------------------------------------------
+  Juego de tablas de multiplicar (de 1.º a 5.º de primaria).
+  - Cada pregunta sale de un huevo que se rompe.
+  - 8 preguntas por nivel y 5 niveles.
+  - Se responde escribiendo el número con el teclado.
+  - Vida: 100% por nivel y -25% por fallo (4 fallos = derrota).
+  - Sin temporizador, sin guardado y sin dependencias.
+
+  Archivos:
+  - index.html: estructura (este archivo)
+  - style.css: aspecto visual, fondo, gallina, huevos y animaciones
+  - logica-gallina.js: funciones puras del juego
+  - dibujos-gallina.js: pixel art de la gallina, huevos y nido
+  - app.js: estado de la partida, sonido y pantallas
+  ============================================================
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Gallina Multiplicadora</title>
+  <!-- Ícono de la pestaña: un huevo pixelado (SVG en línea, sin archivos) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 16' shape-rendering='crispEdges'%3E%3Crect x='4' y='0' width='5' height='1' fill='%233D2E0F'/%3E%3Crect x='4' y='1' width='5' height='1' fill='%23FFD93B'/%3E%3Crect x='2' y='1' width='2' height='1' fill='%233D2E0F'/%3E%3Crect x='9' y='1' width='2' height='1' fill='%233D2E0F'/%3E%3Crect x='2' y='2' width='9' height='1' fill='%23FFD93B'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%233D2E0F'/%3E%3Crect x='11' y='2' width='1' height='1' fill='%233D2E0F'/%3E%3Crect x='0' y='3' width='1' height='10' fill='%233D2E0F'/%3E%3Crect x='12' y='3' width='1' height='10' fill='%233D2E0F'/%3E%3Crect x='1' y='3' width='11' height='10' fill='%23FFD93B'/%3E%3Crect x='3' y='4' width='2' height='3' fill='%23FFF291'/%3E%3Crect x='1' y='13' width='1' height='1' fill='%233D2E0F'/%3E%3Crect x='11' y='13' width='1' height='1' fill='%233D2E0F'/%3E%3Crect x='2' y='13' width='9' height='1' fill='%23FFD93B'/%3E%3Crect x='2' y='14' width='2' height='1' fill='%233D2E0F'/%3E%3Crect x='9' y='14' width='2' height='1' fill='%233D2E0F'/%3E%3Crect x='4' y='14' width='5' height='1' fill='%23FFD93B'/%3E%3Crect x='4' y='15' width='5' height='1' fill='%233D2E0F'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- FONDO DE GRANJA (simple pero completo): cielo, sol, nubes,
+       granero rojo y pasto. Todo en SVG plano, sin imágenes externas. -->
+  <svg class="fondo-granja" viewBox="0 0 480 270" preserveAspectRatio="xMidYMax slice"
+       aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+    <defs>
+      <!-- Nube pixelada reutilizable -->
+      <g id="nube-pixel">
+        <rect x="6" y="8" width="52" height="14" fill="#FFFFFF"></rect>
+        <rect x="10" y="2" width="18" height="10" fill="#FFFFFF"></rect>
+        <rect x="26" y="0" width="18" height="10" fill="#FFFFFF"></rect>
+        <rect x="40" y="4" width="14" height="8" fill="#FFFFFF"></rect>
+        <rect x="6" y="18" width="52" height="4" fill="#D7EEF9"></rect>
+      </g>
+    </defs>
+
+    <!-- Cielo -->
+    <rect x="0" y="0" width="480" height="180" fill="#5BC7F2"></rect>
+    <rect x="0" y="118" width="480" height="62" fill="#8FDDF7"></rect>
+
+    <!-- Sol pixelado -->
+    <rect x="404" y="14" width="20" height="8" fill="#FFE45C"></rect>
+    <rect x="394" y="22" width="40" height="8" fill="#FFE45C"></rect>
+    <rect x="386" y="30" width="56" height="24" fill="#FFE45C"></rect>
+    <rect x="394" y="54" width="40" height="8" fill="#FFE45C"></rect>
+    <rect x="404" y="62" width="20" height="8" fill="#FFE45C"></rect>
+    <rect x="400" y="34" width="16" height="16" fill="#FFF3A6"></rect>
+
+    <!-- Nubes que flotan despacio -->
+    <use href="#nube-pixel" x="30" y="34" class="nube nube--1"></use>
+    <use href="#nube-pixel" x="176" y="18" class="nube nube--2"></use>
+    <use href="#nube-pixel" x="286" y="58" class="nube nube--3"></use>
+
+    <!-- Pasto -->
+    <rect x="0" y="176" width="480" height="94" fill="#74BE3D"></rect>
+    <rect x="0" y="176" width="480" height="5" fill="#8FD65A"></rect>
+    <rect x="0" y="228" width="480" height="30" fill="#68B237"></rect>
+    <rect x="0" y="258" width="480" height="12" fill="#5A9E2C"></rect>
+
+    <!-- Granero rojo -->
+    <rect x="386" y="72" width="28" height="8" fill="#D7DDE0"></rect>
+    <rect x="374" y="80" width="52" height="8" fill="#E8ECEE"></rect>
+    <rect x="362" y="88" width="76" height="8" fill="#F4F6F7"></rect>
+    <rect x="350" y="96" width="100" height="8" fill="#F4F6F7"></rect>
+    <rect x="348" y="104" width="104" height="8" fill="#D7DDE0"></rect>
+    <rect x="346" y="112" width="108" height="4" fill="#B8C0C6"></rect>
+    <rect x="354" y="116" width="84" height="60" fill="#C8372D"></rect>
+    <rect x="422" y="116" width="16" height="60" fill="#A62A22"></rect>
+    <!-- Ventana del desván -->
+    <rect x="390" y="120" width="12" height="12" fill="#4A2E22"></rect>
+    <rect x="392" y="122" width="8" height="8" fill="#FFF4C2"></rect>
+    <!-- Puerta con cruz blanca -->
+    <rect x="382" y="138" width="28" height="38" fill="#F2F2F2"></rect>
+    <rect x="385" y="141" width="22" height="35" fill="#8E231C"></rect>
+    <rect x="395" y="141" width="2" height="35" fill="#F2F2F2"></rect>
+    <rect x="385" y="157" width="22" height="2" fill="#F2F2F2"></rect>
+    <!-- Ventana lateral -->
+    <rect x="414" y="136" width="14" height="14" fill="#F2F2F2"></rect>
+    <rect x="416" y="138" width="10" height="10" fill="#9FDCF5"></rect>
+
+    <!-- Matas de pasto -->
+    <g fill="#5A9E2C">
+      <rect x="24" y="204" width="3" height="8"></rect>
+      <rect x="29" y="208" width="3" height="6"></rect>
+      <rect x="34" y="203" width="3" height="8"></rect>
+      <rect x="118" y="232" width="3" height="8"></rect>
+      <rect x="123" y="236" width="3" height="6"></rect>
+      <rect x="212" y="192" width="3" height="8"></rect>
+      <rect x="217" y="196" width="3" height="6"></rect>
+      <rect x="304" y="222" width="3" height="8"></rect>
+      <rect x="309" y="226" width="3" height="6"></rect>
+      <rect x="428" y="202" width="3" height="8"></rect>
+      <rect x="456" y="240" width="3" height="8"></rect>
+      <rect x="461" y="244" width="3" height="6"></rect>
+      <rect x="150" y="254" width="3" height="8"></rect>
+      <rect x="70" y="252" width="3" height="8"></rect>
+      <rect x="332" y="252" width="3" height="8"></rect>
+    </g>
+
+    <!-- Florecitas -->
+    <g>
+      <rect x="58" y="212" width="6" height="6" fill="#FFFFFF"></rect>
+      <rect x="60" y="214" width="2" height="2" fill="#FFD93B"></rect>
+      <rect x="258" y="246" width="6" height="6" fill="#FFFFFF"></rect>
+      <rect x="260" y="248" width="2" height="2" fill="#FFD93B"></rect>
+      <rect x="328" y="206" width="6" height="6" fill="#FF9AC9"></rect>
+      <rect x="330" y="208" width="2" height="2" fill="#FFD93B"></rect>
+      <rect x="446" y="224" width="6" height="6" fill="#FFFFFF"></rect>
+      <rect x="448" y="226" width="2" height="2" fill="#FFD93B"></rect>
+    </g>
+  </svg>
+
+  <main class="juego">
+
+    <!-- ==================== PORTADA ==================== -->
+    <section id="pantalla-portada" class="pantalla pantalla--portada" aria-labelledby="titulo-juego">
+      <div id="gallina-portada" class="gallina-portada" aria-hidden="true"></div>
+      <h1 id="titulo-juego" class="titulo">LA GALLINA<br>MULTIPLICADORA</h1>
+
+      <!-- Recuadro de reglas -->
+      <div class="panel reglas">
+        <h2 class="reglas-titulo">CÓMO SE JUEGA</h2>
+        <ul class="reglas-lista">
+          <li>Rompe el huevo y resuelve la multiplicación.</li>
+          <li>Escribe la respuesta con el teclado y pulsa COMPROBAR.</li>
+          <li>Hay 5 niveles y 8 huevos en cada nivel.</li>
+          <li>Si aciertas, la gallina come maíz y da una vuelta.</li>
+          <li>Si fallas, pierdes 25% de vida y ves la respuesta correcta.</li>
+          <li>Con 4 fallos te quedas sin vida y vuelves al nivel 1.</li>
+        </ul>
+      </div>
+
+      <button id="boton-empezar" class="boton boton--grande" type="button">EMPEZAR A JUGAR</button>
+    </section>
+
+    <!-- ==================== PARTIDA ==================== -->
+    <section id="pantalla-juego" class="pantalla pantalla--juego" aria-label="Partida" hidden>
+
+      <!-- Barra superior: nivel, niveles completados y sonido -->
+      <header class="barra-superior">
+        <div class="nivel-caja">
+          <span id="texto-nivel" class="texto-nivel">NIVEL 1 / 5</span>
+          <div id="niveles-completados" class="niveles-completados" role="img"
+               aria-label="Niveles completados: 0 de 5"></div>
+        </div>
+        <button id="boton-sonido" class="boton boton--sonido" type="button" aria-pressed="true">SONIDO: SÍ</button>
+      </header>
+
+      <!-- HUD: vida y fallos -->
+      <div class="hud">
+        <div class="hud-vida panel">
+          <div class="hud-fila">
+            <span>VIDA</span>
+            <span id="texto-vida">100%</span>
+          </div>
+          <div id="barra-vida" class="barra-vida" role="progressbar" aria-label="Vida de la gallina"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="relleno-vida" class="relleno-vida"></div>
+          </div>
+        </div>
+        <div class="hud-fallos panel">
+          <span class="hud-etiqueta">FALLOS</span>
+          <span id="texto-fallos" class="texto-fallos">0 / 4</span>
+        </div>
+      </div>
+
+      <!-- 8 huevos de progreso del nivel -->
+      <div id="progreso-huevos" class="progreso-huevos" role="img" aria-label="Huevos del nivel: 0 de 8 rotos"></div>
+
+      <!-- Zona central: pregunta (izquierda) y gallina (derecha) -->
+      <div class="zona-central">
+
+        <!-- Huevo-pregunta + panel de respuesta -->
+        <div class="zona-pregunta">
+          <!-- Huevo que se rompe: dos mitades que se separan -->
+          <div id="huevo-pregunta" class="huevo-pregunta" aria-hidden="true">
+            <div class="huevo-mitad huevo-mitad--arriba">
+              <div id="huevo-svg-arriba" class="huevo-dibujo"></div>
+            </div>
+            <div class="huevo-mitad huevo-mitad--abajo">
+              <div id="huevo-svg-abajo" class="huevo-dibujo"></div>
+            </div>
+          </div>
+
+          <div id="panel-pregunta" class="panel panel--pregunta">
+            <p id="texto-pregunta" class="pregunta-operacion">3 × 7</p>
+            <div class="respuesta-fila">
+              <label class="sr-only" for="campo-respuesta">Escribe la respuesta</label>
+              <input id="campo-respuesta" class="campo-respuesta" type="text" inputmode="numeric"
+                     pattern="[0-9]*" autocomplete="off" maxlength="6" placeholder="?">
+              <button id="boton-comprobar" class="boton boton--comprobar" type="button">COMPROBAR</button>
+            </div>
+            <p id="texto-ayuda" class="texto-ayuda"></p>
+          </div>
+        </div>
+
+        <!-- Gallina, nido y bocadillo -->
+        <div class="zona-gallina">
+          <div id="bocadillo" class="bocadillo" aria-hidden="true"></div>
+          <div id="gallina" class="gallina">
+            <div id="granos-maiz" class="granos-maiz" aria-hidden="true">
+              <span class="grano"></span>
+              <span class="grano"></span>
+              <span class="grano"></span>
+            </div>
+            <div id="gallina-dibujo" class="gallina-dibujo"></div>
+          </div>
+          <div id="nido" class="nido" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== NIVEL COMPLETADO ==================== -->
+    <section id="pantalla-nivel" class="pantalla pantalla--resultado" hidden>
+      <h2 id="titulo-nivel-completado" class="resultado-titulo">¡NIVEL 1 COMPLETADO!</h2>
+      <p class="resultado-texto">La gallina rompió los 8 huevos del nivel.</p>
+      <button id="boton-siguiente" class="boton boton--grande" type="button">SIGUIENTE NIVEL</button>
+    </section>
+
+    <!-- ==================== VICTORIA ==================== -->
+    <section id="pantalla-victoria" class="pantalla pantalla--resultado" hidden>
+      <div id="gallina-victoria" class="gallina-victoria" aria-hidden="true"></div>
+      <h2 class="resultado-titulo resultado-titulo--victoria">¡GANASTE!</h2>
+      <p class="resultado-texto">La gallina completó los 5 niveles de multiplicaciones.</p>
+      <button id="boton-jugar-de-nuevo" class="boton boton--grande" type="button">JUGAR DE NUEVO</button>
+    </section>
+
+    <!-- ==================== DERROTA ==================== -->
+    <section id="pantalla-derrota" class="pantalla pantalla--resultado" hidden>
+      <h2 class="resultado-titulo resultado-titulo--derrota">¡PERDISTE!</h2>
+      <p class="resultado-texto">Te quedaste sin vida. Vuelves a empezar desde el nivel 1.</p>
+      <button id="boton-reintentar" class="boton boton--grande" type="button">REINTENTAR</button>
+    </section>
+
+    <!-- Región para anuncios del lector de pantalla (siempre visible para
+         que los avisos se oigan también en las pantallas de resultado) -->
+    <p id="anuncio" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+  </main>
+
+  <!-- Lógica del juego (en este orden) -->
+  <script src="logica-gallina.js"></script>
+  <script src="dibujos-gallina.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
