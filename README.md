@@ -6,13 +6,13 @@ En cada pregunta se rompe un huevo: escribe la respuesta con el teclado y ayuda 
 
 ## 🎮 Cómo se juega
 
-- Hay **5 granjas (niveles)** con **8 huevos (preguntas)** cada una.
+- Hay **5 granjas (niveles)** con **4 huevos (preguntas)** cada una.
 - Antes de cada granja aparece una historia corta de Doña Clueca y su jefe. Pulsa **¡A JUGAR!** para empezar.
 - Escribe la respuesta con el teclado (solo números) y pulsa **COMPROBAR** o la tecla **Enter**.
 - Si aciertas: Doña Clueca se pone verde, come maíz, dice una frase al azar («¡CACARACUÁ!», «¡PON-QUÉ!», «¡MUY BIEN!»…) y da una vuelta de 360°. El huevo queda marcado con ✓.
 - Si fallas: pierdes **25 % de vida**, Doña Clueca se pone roja, te muestra la respuesta correcta y el huevo queda marcado con ✗.
-- Debajo de los 8 huevos hay un contador: **HUEVOS ROTOS: n/8** con ✓ aciertos y ✗ fallos.
-- La **pregunta 8** es el **reto del jefe**: su huevo es dorado y el panel avisa «¡RETO DEL JEFE!». Sigue las reglas normales: si fallas, pierdes 25 % y el huevo queda con ✗.
+- Debajo de los 4 huevos hay un contador: **HUEVOS ROTOS: n/4** con ✓ aciertos y ✗ fallos.
+- La **pregunta 4** es el **reto del jefe**: su huevo es dorado y el panel avisa «¡RETO DEL JEFE!». Sigue las reglas normales: si fallas, pierdes 25 % y el huevo queda con ✗.
 - Con **4 fallos** te quedas sin vida y vuelves a empezar desde el nivel 1.
 - La vida vuelve al 100 % al comenzar cada nivel.
 - No hay temporizador, no hace falta registrarse y no se guarda nada: al recargar, partida nueva.
@@ -34,7 +34,7 @@ Cada granja tiene su propio paisaje (amanecer, maizal, arroyo, molino con aspas 
 
 - Hecho con HTML, CSS y JavaScript puro, sin librerías ni instalación.
 - Se puede abrir con doble clic en `index.html` o desde el enlace de abajo.
-- Sonido básico con Web Audio; se puede apagar con el botón **SONIDO: SÍ / NO**. Cada nivel tiene su melodía y las rachas de 3, 5 u 8 aciertos seguidos añaden un destello.
+- Sonido básico con Web Audio; se puede apagar con el botón **SONIDO: SÍ / NO**. Cada nivel tiene su melodía y las rachas de 3 o más aciertos seguidos añaden un destello.
 - Arte pixel art original hecho con código (SVG): 5 paisajes de granja, Doña Clueca, 5 jefes, huevos, huevo dorado, sellos y nido.
 - Responsive desde 320 px y compatible con `prefers-reduced-motion`.
 

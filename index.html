@@ -5,12 +5,12 @@
   ------------------------------------------------------------
   Juego de tablas de multiplicar (de 1.º a 5.º de primaria).
   - Cada pregunta sale de un huevo que se rompe.
-  - 8 preguntas por nivel y 5 niveles (5 granjas del modo historia).
+  - 4 preguntas por nivel y 5 niveles (5 granjas del modo historia).
   - Se responde escribiendo el número con el teclado.
   - Vida: 100% por nivel y -25% por fallo (4 fallos = derrota).
   - Sin temporizador, sin guardado y sin dependencias.
   - Modo historia: Doña Clueca visita 5 granjas, cada una con su
-    jefe y su paisaje. El 8.º huevo de cada nivel es dorado.
+    jefe y su paisaje. El 4.º huevo de cada nivel es dorado.
 
   Archivos:
   - index.html: estructura (este archivo)
@@ -49,8 +49,8 @@
         <h2 class="reglas-titulo">CÓMO SE JUEGA</h2>
         <ul class="reglas-lista">
           <li>Rompe el huevo, escribe la respuesta y pulsa COMPROBAR.</li>
-          <li>Hay 5 granjas con 8 huevos cada una.</li>
-          <li>El 8.º huevo es dorado: ¡el reto del jefe!</li>
+          <li>Hay 5 granjas con 4 huevos cada una.</li>
+          <li>El 4.º huevo es dorado: ¡el reto del jefe!</li>
           <li>Si aciertas, Doña Clueca come maíz y da una vuelta.</li>
           <li>Si fallas, pierdes 25% de vida y ves la respuesta correcta.</li>
           <li>Con 4 fallos te quedas sin vida y vuelves al nivel 1.</li>
@@ -76,7 +76,7 @@
         </div>
       </div>
 
-      <p class="historia-nota">El 8.º huevo es dorado: ¡es el reto del jefe!</p>
+      <p class="historia-nota">El 4.º huevo es dorado: ¡es el reto del jefe!</p>
 
       <button id="boton-jugar-historia" class="boton boton--grande" type="button">¡A JUGAR!</button>
     </section>
@@ -112,12 +112,12 @@
         </div>
       </div>
 
-      <!-- 8 huevos de progreso del nivel y contador de huevos rotos -->
+      <!-- 4 huevos de progreso del nivel y contador de huevos rotos -->
       <div class="progreso-caja">
         <div id="progreso-huevos" class="progreso-huevos" role="img"
-             aria-label="Huevos del nivel: 0 de 8 rotos. 0 aciertos y 0 fallos."></div>
+             aria-label="Huevos del nivel: 0 de 4 rotos. 0 aciertos y 0 fallos."></div>
         <p id="contador-huevos" class="contador-huevos" aria-hidden="true">
-          <span class="contador-texto">HUEVOS ROTOS: <strong id="contador-rotos">0/8</strong></span>
+          <span class="contador-texto">HUEVOS ROTOS: <strong id="contador-rotos">0/4</strong></span>
           <span class="contador-item contador-item--bien">
             <span id="icono-chulo" class="contador-icono"></span>
             <span id="contador-bienes">0</span>
@@ -145,7 +145,7 @@
           </div>
 
           <div id="panel-pregunta" class="panel panel--pregunta">
-            <!-- Solo se ve en la pregunta 8 (huevo dorado): reto del jefe -->
+            <!-- Solo se ve en la pregunta 4 (huevo dorado): reto del jefe -->
             <p id="jefe-pregunta" class="jefe-pregunta" hidden></p>
             <p id="texto-pregunta" class="pregunta-operacion">3 × 7</p>
             <div class="respuesta-fila">
@@ -177,7 +177,7 @@
     <!-- ==================== NIVEL COMPLETADO ==================== -->
     <section id="pantalla-nivel" class="pantalla pantalla--resultado" hidden>
       <h2 id="titulo-nivel-completado" class="resultado-titulo">¡NIVEL 1 COMPLETADO!</h2>
-      <p class="resultado-texto">Doña Clueca rompió los 8 huevos de la granja y recuperó su huevo dorado.</p>
+      <p class="resultado-texto">Doña Clueca rompió los 4 huevos de la granja y recuperó su huevo dorado.</p>
       <button id="boton-siguiente" class="boton boton--grande" type="button">SIGUIENTE NIVEL</button>
     </section>
 

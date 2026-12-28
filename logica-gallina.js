@@ -20,7 +20,7 @@
 
 /* Constantes del juego */
 const NIVELES = 5;
-const PREGUNTAS_POR_NIVEL = 8;
+const PREGUNTAS_POR_NIVEL = 4;
 const FALLOS_PARA_PERDER = 4;
 const VIDA_INICIAL = 100;
 const VIDA_POR_FALLO = 25;
@@ -276,7 +276,7 @@ function granjaDeNivel(nivel) {
 
 /* ==========================================================
    esPreguntaJefe(indice)
-   La última pregunta del nivel (índice 7, la número 8) es el
+   La última pregunta del nivel (índice 3, la número 4) es el
    reto del jefe con el huevo dorado.
    ========================================================== */
 function esPreguntaJefe(indice) {

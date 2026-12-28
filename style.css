@@ -516,7 +516,7 @@ body {
   font-size: 12px;
 }
 
-/* Caja de progreso: 8 huevos y contador debajo */
+/* Caja de progreso: 4 huevos y contador debajo */
 .progreso-caja {
   align-self: center;
   display: flex;
@@ -525,7 +525,7 @@ body {
   gap: 6px;
 }
 
-/* 8 huevos de progreso del nivel */
+/* 4 huevos de progreso del nivel */
 .progreso-huevos {
   display: flex;
   align-items: flex-end;
@@ -656,7 +656,7 @@ body {
   transform: none;
 }
 
-/* Pregunta 8 (huevo dorado): panel y aviso del reto del jefe */
+/* Pregunta 4 (huevo dorado): panel y aviso del reto del jefe */
 .panel--jefe {
   border-color: #7A4A00;
   background: #FFFDF5;

@@ -315,7 +315,7 @@ const EQUIS_PIXELES = [
   "oooo...oooo",
 ];
 
-/* Huevo dorado (13 x 16 píxeles): pregunta 8, el reto del jefe */
+/* Huevo dorado (13 x 16 píxeles): pregunta 4, el reto del jefe */
 const HUEVO_DORADO_PIXELES = [
   "....ooooo....",
   "..oohhhhhoo..",
@@ -614,7 +614,7 @@ function crearNidoSvg() {
 
 /* ==========================================================
    crearHuevoDoradoSvg()
-   Devuelve el SVG del huevo dorado (pregunta 8, reto del jefe).
+   Devuelve el SVG del huevo dorado (pregunta 4, reto del jefe).
    ========================================================== */
 function crearHuevoDoradoSvg() {
   return (

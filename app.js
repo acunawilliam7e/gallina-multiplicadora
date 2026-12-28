@@ -12,7 +12,7 @@
    - Reproduce sonidos básicos con Web Audio (sin archivos):
      melodía distinta por nivel y destello según la racha.
    - Modo historia: presenta cada granja con Doña Clueca y su
-     jefe, pinta el paisaje de la granja y marca el 8.º huevo
+     jefe, pinta el paisaje de la granja y marca el 4.º huevo
      como dorado (reto del jefe).
    - Cambia entre portada, historia, partida, nivel completado,
      victoria y derrota.
@@ -279,7 +279,7 @@ function mostrarHistoria(nivel) {
   anunciar(
     "Nivel " + nivel + " de " + NIVELES + ". " + granja.nombre + ". " +
       granja.jefe + ": " + granja.historia +
-      " El huevo 8 es dorado. Pulsa A JUGAR."
+      " El huevo " + PREGUNTAS_POR_NIVEL + " es dorado. Pulsa A JUGAR."
   );
 }
 
@@ -331,7 +331,7 @@ function actualizarContadorHuevos() {
     "aria-label",
     "Huevos del nivel: " + rotos + " de " + PREGUNTAS_POR_NIVEL + " rotos. " +
       estado.aciertos + " aciertos y " + estado.fallos + " fallos. " +
-      "El huevo 8 es dorado: reto del jefe."
+      "El huevo " + PREGUNTAS_POR_NIVEL + " es dorado: reto del jefe."
   );
 }
 
@@ -340,7 +340,7 @@ function pintarHuevosProgreso() {
   for (var i = 0; i < PREGUNTAS_POR_NIVEL; i++) {
     var huevo = document.createElement("span");
     if (esPreguntaJefe(i)) {
-      /* El 8.º huevo es dorado: reto del jefe de la granja */
+      /* El 4.º huevo es dorado: reto del jefe de la granja */
       huevo.className = "huevo-progreso huevo-progreso--dorado";
       huevo.innerHTML = crearHuevoDoradoSvg();
     } else {
@@ -449,7 +449,7 @@ function pedirPregunta() {
   ponerAyuda("", "");
   dom.panelPregunta.classList.remove("visible");
 
-  /* El 8.º huevo es dorado y muestra el reto del jefe */
+  /* El 4.º huevo es dorado y muestra el reto del jefe */
   if (esJefe && granja) {
     dom.jefePregunta.textContent = "¡RETO DEL JEFE! " + granja.jefe;
     dom.jefePregunta.hidden = false;
